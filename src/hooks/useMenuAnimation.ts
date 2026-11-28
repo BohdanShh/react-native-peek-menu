@@ -138,7 +138,10 @@ export function useMenuAnimation({
       withTiming(0, CLOSE_TIMING, (finished) => {
         if (finished) {
           // The original has to be back before the copy on top of it goes.
-          setNativeProps(originalRef, { opacity: 1, transform: [{ translateY: 0 }] });
+          setNativeProps(originalRef, {
+            opacity: 1,
+            transform: [{ translateX: 0 }, { translateY: 0 }],
+          });
           scheduleOnRN(onClosed);
         }
       }),
@@ -150,10 +153,20 @@ export function useMenuAnimation({
   };
 
   useAnimatedReaction(
-    () => (keepsOriginal && !placement.get().fades ? offset.get() * progress.get() : null),
-    (translateY) => {
-      if (translateY !== null) {
-        setNativeProps(originalRef, { transform: [{ translateY }] });
+    () => {
+      const { startX, endX, fades } = placement.get();
+
+      if (!keepsOriginal || fades) {
+        return null;
+      }
+
+      const value = progress.get();
+
+      return [{ translateX: (endX - startX) * value }, { translateY: offset.get() * value }];
+    },
+    (transform) => {
+      if (transform !== null) {
+        setNativeProps(originalRef, { transform });
       }
     },
   );
