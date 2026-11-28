@@ -75,11 +75,18 @@ export function getHorizontalBounds(rootWidth: number, insets: PeekMenuInsets): 
 
 /**
  * Where the copy of the content opens: centered on the content, and kept within `bounds` unless the
- * content isn't. A copy the size of the content stays where it is.
+ * content isn't. Content cut off by a side of the screen moves into `bounds` if it fits in them;
+ * otherwise a copy the size of the content stays where it is.
  */
 export function getCopyRect(rect: PeekMenuRect, size: Size, bounds: Bounds): PeekMenuRect {
-  const minX = Math.min(bounds.minX, rect.x);
-  const maxX = Math.max(bounds.minX + bounds.width - size.width, rect.x + rect.width - size.width);
+  const boundsMaxX = bounds.minX + bounds.width;
+  const fits = size.width <= bounds.width;
+  const isCutLeft = fits && rect.x < bounds.minX - SCREEN_PADDING_HORIZONTAL;
+  const isCutRight = fits && rect.x + rect.width > boundsMaxX + SCREEN_PADDING_HORIZONTAL;
+  const minX = isCutLeft ? bounds.minX : Math.min(bounds.minX, rect.x);
+  const maxX = isCutRight
+    ? boundsMaxX - size.width
+    : Math.max(boundsMaxX - size.width, rect.x + rect.width - size.width);
 
   return {
     x: clamp(rect.x + (rect.width - size.width) / 2, minX, maxX),

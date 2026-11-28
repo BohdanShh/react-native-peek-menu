@@ -119,10 +119,11 @@ back button and any `Dimensions` change close the menu.
   `width: '100%'`, has its wrapper stretched with `setNativeProps` on the UI thread and is measured
   again; one wider than the screen ends scaled down to it (`getPreviewScale`, the copy motion's
   `endScale`). The copy of `children` and the preview are one path: `getCopyRect` centers the copy
-  on the original, clamped to the screen, `getCopyMotion` turns that into one animated style, and
-  the menu lays out around that rect. A copy the size of the original swaps in for it; any other
-  size grows from the original's size and fades in over it (`PREVIEW_FADE_IN`), and the original
-  isn't hidden.
+  on the original, clamped to the screen (an original cut off by a side of the screen, like a card
+  in a horizontal list, slides fully onto it), `getCopyMotion` turns that into one animated style,
+  and the menu lays out around that rect. A copy the size of the original swaps in for it; any
+  other size grows from the original's size and fades in over it (`PREVIEW_FADE_IN`), and the
+  original isn't hidden.
 - With `renderBackdrop`, the library doesn't apply its own `opacity` to that layer, because a fading
   parent can break a native blur. The backdrop animates itself with `progress`.
 - The wrapper around the menu has no width; the menu sizes itself. `MENU_WIDTH` belongs to the
@@ -140,8 +141,9 @@ back button and any `Dimensions` change close the menu.
   the cut at their edge shows only while the unclipped one is partly faded. This mirrors Telegram
   iOS's crossfade. The original isn't hidden then: `useMenuAnimation` sets the copies' offset on it
   every frame, so the original moves with them under whatever covers it, and a translucent header
-  shows it instead of a cut. A preview that fades in leaves the original in place, as it does
-  elsewhere, since it doesn't look like the original.
+  shows it instead of a cut. The offset includes the copy's slide across, if any. A preview that
+  fades in leaves the original in place, as it does elsewhere, since it doesn't look like the
+  original.
 - A function `preview` renders through `PreviewContent`, which holds `isOpened`: the open spring's
   end sets it through a ref, so opening re-renders only the preview, and the overlay has no state.
   When the copy is rendered twice, only the one on top gets it, so heavy content mounts once.
