@@ -110,10 +110,12 @@ export function getCopyMotion(
   const center = bounds.minX + bounds.width / 2;
   const isSameSize =
     Math.abs(target.width - rect.width) < 1 && Math.abs(target.height - rect.height) < 1;
+  const maxX = bounds.minX + bounds.width - target.width;
+  const clampedX = maxX >= bounds.minX ? Math.max(bounds.minX, Math.min(maxX, target.x)) : target.x;
 
   return {
     startX: rect.x + rect.width / 2 - center,
-    endX: target.x + target.width / 2 - center,
+    endX: clampedX + target.width / 2 - center,
     dy: target.y + target.height / 2 - rect.y - target.height / endScale / 2,
     startScale: isSameSize
       ? endScale
